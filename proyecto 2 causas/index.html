@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌌 MATERIAL HUNTER 2D - Pro Gamer Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(180deg, #0a0a23 0%, #1a0033 70%, #000 100%);
+            color: #00ff88;
+            overflow: hidden;
+            image-rendering: pixelated;
+        }
+
+        canvas {
+            display: block;
+            border: 3px solid #00ff88;
+            box-shadow: 0 0 50px #00ff88;
+            background: #000;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+
+        .ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 100;
+            font-size: 18px;
+            text-shadow: 0 0 10px #00ff88;
+        }
+
+        .stats {
+            background: rgba(0,0,0,0.8);
+            padding: 15px 25px;
+            border-radius: 10px;
+            border: 2px solid #00ff88;
+            backdrop-filter: blur(10px);
+        }
+
+        .world-info {
+            background: linear-gradient(45deg, #ff0080, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .game-over, .victory {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.95);
+            padding: 50px;
+            border-radius: 20px;
+            border: 3px solid #00ff88;
+            text-align: center;
+            font-size: 24px;
+            display: none;
+            backdrop-filter: blur(20px);
+        }
+
+        .victory {
+            border-color: #ffd700;
+            box-shadow: 0 0 100px #ffd700;
+        }
+
+        .restart-btn {
+            background: linear-gradient(45deg, #00ff88, #0088ff);
+            border: none;
+            color: #000;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px #00ff88;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #888;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .boss-warning {
+            position: absolute;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(45deg, #ff4444, #ff8888);
+            color: #000;
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            display: none;
+            animation: pulse 1s infinite;
+            box-shadow: 0 0 30px #ff4444;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" width="1200" height="700"></canvas>
+
+    <div class="ui">
+        <div class="stats">
+            <div>⭐ Materiales: <span id="materials">0</span></div>
+            <div>⚡ EXP: <span id="exp">0</span> / <span id="expMax">100</span></div>
+            <div>❤️ Vida: <span id="health">100</span> / 100</div>
+        </div>
+        <div class="world-info">
+            🌍 Mundo <span id="currentWorld">1</span> - <span id="worldName">Bosque Neon</span>
+        </div>
+        <div class="stats">
+            <div>⚔️ Nivel: <span id="level">1</span></div>
+            <div>💎 Score: <span id="score">0</span></div>
+        </div>
+    </div>
+
+    <div class="boss-warning" id="bossWarning">
+        ¡ALERTA! 👹 JEFE DE MUNDO DETECTADO 👹<br>
+        ¡Prepárate para la batalla final!
+    </div>
+
+    <div class="game-over" id="gameOver">
+        <h2>💀 GAME OVER 💀</h2>
+        <p>Score Final: <span id="finalScore">0</span></p>
+        <p>No pudiste recolectar todos los materiales...</p>
+        <button class="restart-btn" onclick="restartGame()">🔄 REINICIAR</button>
+    </div>
+
+    <div class="victory" id="victory">
+        <h2>🏆 VICTORIA TOTAL! 🏆</h2>
+        <p>¡Conquistaste todos los mundos!</p>
+        <p>Score Final: <span id="finalScoreVictory">0</span></p>
+        <button class="restart-btn" onclick="restartGame()">🔄 JUGAR NUEVAMENTE</button>
+    </div>
+
+    <div class="controls">
+        WASD o Flechas: Mover | ESPACIO: Atacar | Recolecta ⭐ materiales azules
+    </div>
+
+    <script>
+        class Game {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.ctx.imageSmoothingEnabled = false;
+                
+                // Game state
+                this.player = {
+                    x: 100, y: 300, width: 32, height: 32,
+                    speed: 4, health: 100, maxHealth: 100,
+                    attackCooldown: 0, exp: 0, level: 1
+                };
+                
+                this.materials = [];
+                this.enemies = [];
+                this.boss = null;
+                this.particles = [];
+                this.keys = {};
+                this.camera = { x: 0, y: 0 };
+                this.world = 1;
+                this.materialsCollected = 0;
+                this.totalMaterials = 0;
+                this.score = 0;
+                this.gameRunning = true;
+                
+                this.worlds = [
+                    { name: 'Bosque Neon', color: '#00ff88', bgColor: '#0a0a23', bossName: 'Guardián Verde' },
+                    { name: 'Cueva Cristal', color: '#ff00ff', bgColor: '#1a0033', bossName: 'Cristal King' },
+                    { name: 'Volcán Lava', color: '#ff4444', bgColor: '#330000', bossName: 'Dragón Fuego' },
+                    { name: 'Torre Final', color: '#ffd700', bgColor: '#001133', bossName: 'Señor del Caos' }
+                ];
+                
+                this.init();
+            }
+            
+            init() {
+                this.generateWorld();
+                this.setupEvents();
+                this.gameLoop();
+            }
+            
+            setupEvents() {
+                document.addEventListener('keydown', (e) => {
+                    this.keys[e.code] = true;
+                    if (e.code === 'Space') {
+                        e.preventDefault();
+                        this.playerAttack();
+                    }
+                });
+                
+                document.addEventListener('keyup', (e) => {
+                    this.keys[e.code] = false;
+                });
+            }
+            
+            generateWorld() {
+                this.materials = [];
+                this.enemies = [];
+                this.totalMaterials = 15 + this.world * 5;
+                
+                // Generar materiales
+                for (let i = 0; i < this.totalMaterials; i++) {
+                    this.materials.push({
+                        x: Math.random() * 2000 + 200,
+                        y: Math.random() * 600 + 50,
+                        size: 12 + Math.random() * 8,
+                        collected: false
+                    });
+                }
+                
+                // Generar enemigos
+                for (let i = 0; i < 8 + this.world * 2; i++) {
+                    this.enemies.push({
+                        x: Math.random() * 2000 + 300,
+                        y: Math.random() * 600 + 100,
+                        width: 24, height: 24,
+                        speed: 0.8 + this.world * 0.3,
+                        health: 20 + this.world * 15,
+                        maxHealth: 20 + this.world * 15
+                    });
+                }
+                
+                // Boss en el final del mundo
+                this.boss = {
+                    x: 1800, y: 300,
+                    width: 64, height: 64,
+                    health: 150 + this.world * 100,
+                    maxHealth: 150 + this.world * 100,
+                    speed: 1.5,
+                    attackCooldown: 0,
+                    active: false
+                };
+            }
+            
+            playerAttack() {
+                if (this.player.attackCooldown > 0) return;
+                
+                this.player.attackCooldown = 20;
+                this.createParticles(this.player.x + 40, this.player.y + 16, '#00ff88', 10);
+                this.score += 10;
+                
+                // Check hit enemies
+                this.enemies.forEach((enemy, i) => {
+                    if (this.collide(this.player.x + 32, this.player.y, 40, 32, enemy.x, enemy.y, enemy.width, enemy.height)) {
+                        enemy.health -= 25 + this.player.level * 10;
+                        this.createParticles(enemy.x + 12, enemy.y + 12, '#ff4444', 8);
+                        if (enemy.health <= 0) {
+                            this.enemies.splice(i, 1);
+                            this.player.exp += 25;
+                            this.checkLevelUp();
+                        }
+                    }
+                });
+                
+                // Check hit boss
+                if (this.boss.active && this.collide(this.player.x + 32, this.player.y, 40, 32, this.boss.x, this.boss.y, this.boss.width, this.boss.height)) {
+                    this.boss.health -= 35 + this.player.level * 15;
+                    this.createParticles(this.boss.x + 32, this.boss.y + 32, '#ffaa00', 15);
+                    if (this.boss.health <= 0) {
+                        this.defeatBoss();
+                    }
+                }
+            }
+            
+            checkLevelUp() {
+                const expNeeded = 100 * this.player.level;
+                if (this.player.exp >= expNeeded) {
+                    this.player.level++;
+                    this.player.exp = 0;
+                    this.player.maxHealth += 20;
+                    this.player.health = this.player.maxHealth;
+                    this.score += 100;
+                }
+            }
+            
+            createParticles(x, y, color, count) {
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x, y,
+                        vx: (Math.random() - 0.5) * 8,
+                        vy: (Math.random() - 0.5) * 8,
+                        life: 30,
+                        maxLife: 30,
+                        color
+                    });
+                }
+            }
+            
+            update() {
+                if (!this.gameRunning) return;
+                
+                // Player movement
+                if (this.keys['KeyW'] || this.keys['ArrowUp']) this.player.y -= this.player.speed;
+                if (this.keys['KeyS'] || this.keys['ArrowDown']) this.player.y += this.player.speed;
+                if (this.keys['KeyA'] || this.keys['ArrowLeft']) this.player.x -= this.player.speed;
+                if (this.keys['KeyD'] || this.keys['ArrowRight']) this.player.x += this.player.speed;
+                
+                // Boundaries
+                this.player.x = Math.max(0, Math.min(1168, this.player.x));
+                this.player.y = Math.max(0, Math.min(668, this.player.y));
+                
+                // Camera follow
+                this.camera.x = this.player.x - 600;
+                this.camera.y = this.player.y - 350;
+                
+                // Attack cooldown
+                if (this.player.attackCooldown > 0) this.player.attackCooldown--;
+                
+                // Collect materials
+                this.materials.forEach((material, i) => {
+                    if (!material.collected && this.collide(this.player.x, this.player.y, 32, 32, material.x, material.y, material.size, material.size)) {
+                        material.collected = true;
+                        this.materialsCollected++;
+                        this.player.exp += 10;
+                        this.score += 50;
+                        this.createParticles(material.x, material.y, '#00aaff', 12);
+                        this.checkLevelUp();
+                        
+                        if (this.materialsCollected >= this.totalMaterials) {
+                            document.getElementById('bossWarning').style.display = 'block';
+                            setTimeout(() => {
+                                this.boss.active = true;
+                                document.getElementById('bossWarning').style.display = 'none';
+                            }, 3000);
+                        }
+                    }
+                });
+                
+                // Update enemies
+                this.enemies.forEach(enemy => {
+                    const dx = this.player.x - enemy.x;
+                    const dy = this.player.y - enemy.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    
+                    if (dist > 0) {
+                        enemy.x += (dx / dist) * enemy.speed;
+                        enemy.y += (dy / dist) * enemy.speed;
+                    }
+                    
+                    // Enemy damage
+                    if (this.collide(this.player.x, this.player.y, 32, 32, enemy.x, enemy.y, enemy.width, enemy.height)) {
+                        this.player.health -= 0.5;
+                        if (this.player.health <= 0) {
+                            this.gameOver();
+                        }
+                    }
+                });
+                
+                // Update boss
+                if (this.boss.active) {
+                    const dx = this.player.x - this.boss.x;
+                    const dy = this.player.y - this.boss.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    
+                    if (dist > 0) {
+                        this.boss.x += (dx / dist) * this.boss.speed * 0.7;
+                        this.boss.y += (dy / dist) * this.boss.speed * 0.7;
+                    }
+                    
+                    // Boss attack
+                    if (this.boss.attackCooldown <= 0 && this.collide(this.player.x, this.player.y, 32, 32, this.boss.x, this.boss.y, this.boss.width, this.boss.height)) {
+                        this.player.health -= 2;
+                        this.boss.attackCooldown = 120;
+                        if (this.player.health <= 0) {
+                            this.gameOver();
+                        }
+                    } else {
+                        this.boss.attackCooldown--;
+                    }
+                }
+                
+                // Update particles
+                this.particles = this.particles.filter(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life--;
+                    p.vy += 0.1;
+                    return p.life > 0;
+                });
+                
+                // Check victory
+                if (this.world >= 4 && this.boss.active && this.boss.health <= 0) {
+                    this.victory();
+                }
+                
+                this.updateUI();
+            }
+            
+            collide(x1, y1, w1, h1, x2, y2, w2, h2) {
+                return x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2;
+            }
+            
+            render() {
+                // Clear
+                this.ctx.fillStyle = this.worlds[this.world-1].bgColor;
+                this.ctx.fillRect(0, 0, 1200, 700);
+                
+                const camX = Math.max(0, Math.min(1800 - 1200, this.camera.x));
+                const camY = Math.max(0, Math.min(600 - 700, this.camera.y));
+                
+                this.ctx.save();
+                this.ctx.translate(-camX, -camY);
+                
+                // World background pattern
+                this.ctx.fillStyle = this.worlds[this.world-1].color;
+                for (let i = 0; i < 50; i++) {
+                    this.ctx.globalAlpha = 0.05;
+                    this.ctx.fillRect(
+                        Math.sin(Date.now() * 0.001 + i) * 100 + i * 40 - camX * 0.1,
+                        i * 30 - camY * 0.1,
+                        3, 2000
+                    );
+                }
+                this.ctx.globalAlpha = 1;
+                
+                // Materials
+                this.materials.forEach(material => {
+                    if (!material.collected) {
+                        this.ctx.fillStyle = '#00aaff';
+                        this.ctx.shadowColor = '#00aaff';
+                        this.ctx.shadowBlur = 20;
+                        this.ctx.beginPath();
+                        this.ctx.arc(material.x, material.y, material.size, 0, Math.PI * 2);
+                        this.ctx.fill();
+                        
+                        // Glow pulse
+                        this.ctx.shadowBlur = 30 + Math.sin(Date.now() * 0.01) * 10;
+                        this.ctx.beginPath();
+                        this.ctx.arc(material.x, material.y, material.size + 8, 0, Math.PI * 2);
+                        this.ctx.fill();
+                        this.ctx.shadowBlur = 0;
+                    }
+                });
+                
+                // Enemies
+                this.enemies.forEach(enemy => {
+                    this.ctx.fillStyle = `hsl(${120 + enemy.health / enemy.maxHealth * 60}, 100%, 50%)`;
+                    this.ctx.shadowColor = this.ctx.fillStyle;
+                    this.ctx.shadowBlur = 15;
+                    this.ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+                    this.ctx.shadowBlur = 0;
+                    
+                    // Health bar
+                    this.ctx.fillStyle = '#ff4444';
+                    this.ctx.fillRect(enemy.x - 2, enemy.y - 8, enemy.width + 4, 4);
+                    this.ctx.fillStyle = '#44ff44';
+                    this.ctx.fillRect(enemy.x, enemy.y - 8, (enemy.health / enemy.maxHealth) * enemy.width, 4);
+                });
+                
+                // Boss
+                if (this.boss.active) {
+                    this.ctx.fillStyle = '#ffaa00';
+                    this.ctx.shadowColor = '#ffaa00';
+                    this.ctx.shadowBlur = 40;
+                    this.ctx.fillRect(this.boss.x, this.boss.y, this.boss.width, this.boss.height);
+                    
+                    // Eyes
+                    this.ctx.fillStyle = '#ff4444';
+                    this.ctx.fillRect(this.boss.x + 8, this.boss.y + 8, 12, 12);
+                    this.ctx.fillRect(this.boss.x + 44, this.boss.y + 8, 12, 12);
+                    this.ctx.shadowBlur = 0;
+                    
+                    // Boss health bar
+                    this.ctx.fillStyle = '#ff4444';
+                    this.ctx.fillRect(this.boss.x - 5, this.boss.y - 15, this.boss.width + 10, 8);
+                    this.ctx.fillStyle = '#44ff44';
+                    this.ctx.fillRect(this.boss.x, this.boss.y - 15, (this.boss.health / this.boss.maxHealth) * this.boss.width, 8);
+                    
+                    // Boss name
+                    this.ctx.fillStyle = '#ffffff';
+                    this.ctx.font = 'bold 16px Courier New';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillText(this.worlds[this.world-1].bossName, this.boss.x + 32, this.boss.y - 25);
+                }
+                
+                // Player
+                this.ctx.save();
+                this.ctx.translate(this.player.x + 16, this.player.y + 16);
+                
+                // Player body
+                this.ctx.fillStyle = '#00ff88';
+                this.ctx.shadowColor = '#00ff88';
+                this.ctx.shadowBlur = 25;
+                this.ctx.fillRect(-16, -16, 32, 32);
+                
+                // Player details
+                this.ctx.fillStyle = '#ffffff';
+                this.ctx.fillRect(-12, -12, 8, 8); // eye
+                this.ctx.fillRect(-4, -20, 8, 12); // antenna
+                
+                // Attack effect
+                if (this.player.attackCooldown > 10) {
+                    this.ctx.fillStyle = `rgba(0,255,136,${this.player.attackCooldown / 20})`;
+                    this.ctx.fillRect(16, -8, 24, 16);
+                }
+                
+                this.ctx.restore();
+                this.ctx.shadowBlur = 0;
+                
+                // Particles
+                this.particles.forEach(p => {
+                    this.ctx.save();
+                    this.ctx.globalAlpha = p.life / p.maxLife;
+                    this.ctx.fillStyle = p.color;
+                    this.ctx.shadowColor = p.color;
+                    this.ctx.shadowBlur = 15;
+                    this.ctx.fillRect(p.x, p.y, 4, 4);
+                    this.ctx.restore();
+                });
+                
+                this.ctx.restore();
+            }
+            
+            updateUI() {
+                document.getElementById('materials').textContent = this.materialsCollected + '/' + this.totalMaterials;
+                document.getElementById('exp').textContent = this.player.exp;
+                document.getElementById('expMax').textContent = 100 * this.player.level;
+                document.getElementById('health').textContent = Math.max(0, this.player.health);
+                document.getElementById('level').textContent = this.player.level;
+                document.getElementById('score').textContent = this.score;
+                document.getElementById('currentWorld').textContent = this.world;
+                document.getElementById('worldName').textContent = this.worlds[this.world-1].name;
+            }
+            
+            defeatBoss() {
+                this.createParticles(this.boss.x + 32, this.boss.y + 32, '#ffd700', 50);
+                this.score += 1000;
+                this.player.exp += 200;
+                this.checkLevelUp();
+                
+                if (this.world < 4) {
+                    this.world++;
+                    setTimeout(() => {
+                        this.generateWorld();
+                    }, 2000);
+                } else {
+                    this.victory();
+                }
+            }
+            
+            gameOver() {
+                this.gameRunning = false;
+                document.getElementById('finalScore').textContent = this.score;
+                document.getElementById('gameOver').style.display = 'block';
+            }
+            
+            victory() {
+                this.gameRunning = false;
+                document.getElementById('finalScoreVictory').textContent = this.score;
+                document.getElementById('victory').style.display = 'block';
+            }
+            
+            gameLoop() {
+                this.update();
+                this.render();
+                requestAnimationFrame(() => this.gameLoop());
+            }
+        }
+
+        let game;
+        let gameRunning = false;
+
+        function initGame() {
+            game = new Game();
+            gameRunning = true;
+        }
+
+        function restartGame() {
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('victory').style.display = 'none';
+            document.getElementById('bossWarning').style.display = 'none';
+            game = new Game();
+        }
+
+        // Start game
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>

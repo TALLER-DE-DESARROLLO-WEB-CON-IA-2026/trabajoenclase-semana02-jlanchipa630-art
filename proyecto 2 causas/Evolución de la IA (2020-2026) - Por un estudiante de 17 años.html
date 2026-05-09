@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<!-- saved from url=(0062)file:///C:/Users/hp1/Pictures/proyecto%202%20causas/index.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evolución de la IA (2020-2026) - Por un estudiante de 17 años</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, #00d4ff 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.7; }
+            50% { transform: translateX(-50%) scale(1.2); opacity: 1; }
+        }
+
+        h1 {
+            font-size: 3.5em;
+            background: linear-gradient(45deg, #00d4ff, #ff6b9d, #ffd93d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(0,212,255,0.5);
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            color: #a0a0a0;
+            font-weight: 300;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 0 50px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(to bottom, #00d4ff, #ff6b9d);
+            border-radius: 3px;
+            box-shadow: 0 0 20px rgba(0,212,255,0.3);
+        }
+
+        .year-card {
+            position: relative;
+            width: 45%;
+            margin: 80px 0;
+            padding: 40px;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            border: 2px solid rgba(255,255,255,0.1);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .year-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: #00d4ff;
+            box-shadow: 0 30px 60px rgba(0,212,255,0.4);
+        }
+
+        .year-card.left {
+            margin-right: auto;
+            text-align: right;
+        }
+
+        .year-card.right {
+            margin-left: auto;
+            text-align: left;
+        }
+
+        .year-circle {
+            position: absolute;
+            top: -40px;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #00d4ff, #ff6b9d);
+            border-radius: 50%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            box-shadow: 0 0 30px rgba(0,212,255,0.6);
+            border: 4px solid rgba(255,255,255,0.2);
+        }
+
+        .ai-item {
+            margin: 25px 0;
+            padding: 25px;
+            background: rgba(0,212,255,0.1);
+            border-radius: 20px;
+            border-left: 5px solid #00d4ff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .ai-item:hover::before {
+            left: 100%;
+        }
+
+        .ai-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, #ffd93d 0%, #ff6b9d 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            box-shadow: 0 0 20px rgba(255,217,61,0.5);
+        }
+
+        .ai-name {
+            font-size: 1.6em;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #00d4ff;
+        }
+
+        .ai-creator {
+            color: #ff6b9d;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .ai-benefits {
+            color: #a0a0a0;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 100px;
+            padding: 40px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 30px;
+            }
+            
+            .year-card {
+                width: calc(100% - 80px);
+                margin-left: 50px !important;
+                margin-right: 0 !important;
+                text-align: left !important;
+            }
+            
+            .year-circle {
+                left: -30px;
+            }
+            
+            h1 {
+                font-size: 2.5em;
+            }
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #00d4ff;
+            border-radius: 50%;
+            animation: sparkle 2s infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Evolución IA 2020-2026</h1>
+            <p class="subtitle">Hecho por un estudiante de 17 años - Solo con figuras geométricas ✨</p>
+        </div>
+
+        <div class="timeline">
+            <!-- 2020 -->
+            <div class="year-card left" style="transform: translateY(0px) scale(1);">
+                <div class="year-circle">2020</div>
+                <div class="ai-item">
+                    <div class="ai-icon">⚡</div>
+                    <div class="ai-name">GPT-3</div>
+                    <div class="ai-creator">Creado por: OpenAI</div>
+                    <div class="ai-benefits">🔵 Generación de texto revolucionaria<br>🔵 175B parámetros - Círculo masivo de conocimiento<br>🔵 Base triangular para ChatGPT</div>
+                </div>
+            </div>
+
+            <!-- 2021 -->
+            <div class="year-card right" style="transform: translateY(0px) scale(1);">
+                <div class="year-circle">2021</div>
+                <div class="ai-item">
+                    <div class="ai-icon">🎨</div>
+                    <div class="ai-name">DALL-E</div>
+                    <div class="ai-creator">Creado por: OpenAI</div>
+                    <div class="ai-benefits">🟡 Texto → Imagen con difusión<br>🟡 Cuadrícula 12x12 de innovación<br>🟡 Círculo creativo infinito</div>
+                </div>
+                <div class="ai-item">
+                    <div class="ai-icon">🔊</div>
+                    <div class="ai-name">Whisper</div>
+                    <div class="ai-creator">Creado por: OpenAI</div>
+                    <div class="ai-benefits">🔴 Transcripción automática<br>🔴 Polígono multilingüe 99 idiomas<br>🔴 Triángulo de precisión superior</div>
+                </div>
+            </div>
+
+            <!-- 2022 -->
+            <div class="year-card left" style="transform: translateY(0px) scale(1);">
+                <div class="year-circle">2022</div>
+                <div class="ai-item">
+                    <div class="ai-icon">💬</div>
+                    <div class="ai-name">ChatGPT</div>
+                    <div class="ai-creator">Creado por: OpenAI</div>
+                    <div class="ai-benefits">🟢 Conversacional GPT-3.5<br>🟢 Círculo viral 1M usuarios/día<br>🟢 Rectángulo de accesibilidad</div>
+                </div>
+                <div class="ai-item">
+                    <div class="ai-icon">🎲</div>
+                    <div class="ai-name">Stable Diffusion</div>
+                    <div class="ai-creator">Mejorado por: Stability AI</div>
+                    <div class="ai-benefits">🟣 Imagen abierta difusión<br>🟣 Hexágono open-source<br>🟣 Círculo de personalización</div>
+                </div>
+            </div>
+
+            <!-- 2023 -->
+            <div class="year-card right" style="transform: translateY(0px) scale(1);">
+                <div class="year-circle">2023</div>
+                <div class="ai-item">
+                    <div class="ai-icon">🔥</div>
+                    <div class="ai-name">GPT-4</div>
+                    <div class="ai-creator">Creado por: OpenAI</div>
+                    <div class="ai-benefits">🟠 Multimodal visión+texto<br>🟠 Esfera 1.7T parámetros<br>🟠 Polígono de razonamiento superior</div>
+                </div>
+                <div class="ai-item">
+                    <div class="ai-icon">👁️</div>
+                    <div class="ai-name">GPT-4 Vision</div>
+                    <div class="ai-creator">Mejorado por: OpenAI</div>
+                    <div class="ai-benefits">🔵 Análisis visual avanzado<br>🔵 Círculo de comprensión contextual<br>🔵 Triángulo de aplicaciones médicas</div>
+                </div>
+                <div class="ai-item">
+                    <div class="ai-icon">⚙️</div>
+                    <div class="ai-name">LLaMA 2</div>
+                    <div class="ai-creator">Creado por: Meta AI</div>
+                    <div class="ai-benefits">🟡 Open-source eficiente<br>🟡 Rectángulo 70B parámetros<br>🟡 Cuadrícula de investigación</div>
+                </div>
+            </div>
+
+            <!-- 2024 -->
+            <div class="year-card left" style="transform: translateY(0px) scale(1);">
+                <div class="year-circle">2024</div>
+                <div class="ai-item">
+                    <div class="ai-icon">🧠</div>
+                    <div class="ai-name">GPT-4o</div>
+                    <div class="ai-creator">Creado por: OpenAI</div>
+                    <div class="ai-benefits">🔴 Omni-modal (voz+visión+texto)<br>🔴 Círculo velocidad 2x GPT-4<br>🔴 Esfera de latencia humana</div>
+                </div>
+                <div class="ai-item">
+                    <div class="ai-icon">🚀</div>
+                    <div class="ai-name">Claude 3.5</div>
+                    <div class="ai-creator">Mejorado por: Anthropic</div>
+                    <div class="ai-benefits">🟣 Razonamiento superior código<br>🟣 Hexágono de seguridad<br>🟣 Polígono creativo líder</div>
+                </div>
+                <div class="ai-item">
+                    <div class="ai-icon">🌐</div>
+                    <div class="ai-name">Gemini 1.5</div>
+                    <div class="ai-creator">Creado por: Google DeepMind</div>
+                    <div class="ai-benefits">🟢 Contexto 1M tokens<br>🟢 Círculo largo-term memory<br>🟢 Triángulo multimodal nativo</div>
+                </div>
+            </div>
+
+            <!-- 2025 (Proyección) -->
+            <div class="year-card right" style="transform: translateY(0px) scale(1);">
+                <div class="year-circle">2025</div>
+                <div class="ai-item">
+                    <div class="ai-icon">⭐</div>
+                    <div class="ai-name">GPT-5 (Proyectado)</div>
+                    <div class="ai-creator">Próximamente: OpenAI</div>
+                    <div class="ai-benefits">🔵 AGI-level reasoning<br>🔵 Esfera auto-mejora<br>🔵 Círculo universal assistant</div>
+                </div>
+                <div class="ai-item">
+                    <div class="ai-icon">🔮</div>
+                    <div class="ai-name">Multimodal Agents</div>
+                    <div class="ai-creator">Varios: OpenAI, Google, xAI</div>
+                    <div class="ai-benefits">🟡 Agentes autónomos<br>🟡 Red hexagonal colaboración<br>🟡 Polígono tareas complejas</div>
+                </div>
+            </div>
+
+            <!-- 2026 (Proyección) -->
+            <div class="year-card left" style="transform: translateY(0px) scale(1);">
+                <div class="year-circle">2026</div>
+                <div class="ai-item">
+                    <div class="ai-icon">🌌</div>
+                    <div class="ai-name">IA General (AGI)</div>
+                    <div class="ai-creator">Próximamente: Competencia global</div>
+                    <div class="ai-benefits">🔴 Inteligencia humana+<br>🔴 Esfera transformación sociedad<br>🔴 Círculo infinito posibilidades</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>📐 Proyecto creado SOLO con figuras geométricas (círculos, triángulos, rectángulos, polígonos, esferas, hexágonos)</p>
+            <p>✨ Hecho con pasión por la IA - Estudiante 17 años - 2024</p>
+        </div>
+    </div>
+
+    <script>
+        // Animación de partículas geométricas
+        function createSparkle() {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = Math.random() * 100 + '%';
+            sparkle.style.top = Math.random() * 100 + '%';
+            sparkle.style.animationDelay = Math.random() * 2 + 's';
+            document.body.appendChild(sparkle);
+            
+            setTimeout(() => {
+                sparkle.remove();
+            }, 2000);
+        }
+
+        setInterval(createSparkle, 300);
+
+        // Scroll suave para tarjetas
+        document.querySelectorAll('.year-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-20px) scale(1.03)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+    </script>
+
+<div class="sparkle" style="left: 31.6314%; top: 12.1535%; animation-delay: 1.69022s;"></div><div class="sparkle" style="left: 14.9357%; top: 11.8137%; animation-delay: 1.02198s;"></div><div class="sparkle" style="left: 96.4426%; top: 72.9451%; animation-delay: 0.0236631s;"></div><div class="sparkle" style="left: 59.6831%; top: 66.6559%; animation-delay: 1.14729s;"></div><div class="sparkle" style="left: 57.2203%; top: 89.7215%; animation-delay: 1.62132s;"></div><div class="sparkle" style="left: 35.3625%; top: 35.7343%; animation-delay: 0.914546s;"></div><div class="sparkle" style="left: 38.8077%; top: 38.1683%; animation-delay: 1.25596s;"></div></body></html>

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<!-- saved from url=(0062)file:///C:/Users/hp1/Pictures/proyecto%202%20causas/index.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍔 Chef Rápido - Pedidos Online</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 2;
+        }
+
+        .header p {
+            font-size: 1.4em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .menu-section {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .section-title {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 1.6em;
+            font-weight: bold;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(255,107,53,0.4);
+        }
+
+        .food-item {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 20px;
+            margin-bottom: 20px;
+            transition: all 0.4s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .food-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.6s;
+        }
+
+        .food-item:hover {
+            transform: translateY(-10px);
+            border-color: #ff6b35;
+            box-shadow: 0 20px 40px rgba(255,107,53,0.3);
+        }
+
+        .food-item:hover::before {
+            left: 100%;
+        }
+
+        .food-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 20px;
+            object-fit: cover;
+            margin-right: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 4px solid rgba(255,255,255,0.8);
+        }
+
+        .food-info {
+            flex: 1;
+        }
+
+        .food-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .food-desc {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+        }
+
+        .price-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .food-price {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #ff6b35;
+            text-shadow: 0 2px 5px rgba(255,107,53,0.3);
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            border-radius: 50px;
+            padding: 8px 16px;
+            color: white;
+        }
+
+        .qty-btn {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 8px;
+        }
+
+        .qty-btn:hover {
+            background: rgba(255,255,255,0.5);
+            transform: scale(1.1);
+        }
+
+        .qty-display {
+            font-weight: bold;
+            font-size: 1.2em;
+            min-width: 25px;
+            text-align: center;
+        }
+
+        .cart {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.2);
+            position: sticky;
+            top: 20px;
+        }
+
+        .cart h3 {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.6em;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255,107,53,0.1);
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid #ff6b35;
+        }
+
+        .total-display {
+            font-size: 2.2em;
+            font-weight: bold;
+            text-align: right;
+            margin: 30px 0;
+            color: #ff6b35;
+            text-shadow: 0 3px 10px rgba(255,107,53,0.3);
+        }
+
+        .order-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 25px;
+            font-size: 1.6em;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 15px 35px rgba(40,167,69,0.4);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .order-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(40,167,69,0.6);
+        }
+
+        .empty-cart {
+            text-align: center;
+            color: #999;
+            font-size: 1.2em;
+            padding: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2.5em; }
+            .food-item { flex-direction: column; text-align: center; }
+            .food-image { margin-right: 0; margin-bottom: 15px; }
+            .menu-grid { grid-template-columns: 1fr; }
+        }
+
+        .floating-emoji {
+            position: fixed;
+            font-size: 2em;
+            pointer-events: none;
+            animation: float 3s ease-out forwards;
+            z-index: 1000;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) scale(1.2);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🍔 CHEF RÁPIDO</h1>
+        <p>🥪 Sandwiches Perfectos • 10+ Años de Experiencia • Pedidos Online</p>
+    </div>
+
+    <div class="container">
+        <div class="menu-grid">
+            <!-- SANDWICHES -->
+            <div class="menu-section">
+                <div class="section-title">🥪 SANDWICHES FRESCOS</div>
+                
+                <div class="food-item" data-item="clasico">
+                    <img src="./🍔 Chef Rápido - Pedidos Online_files/photo-1568901346375-23c9450c58cd" alt="Jamón y Queso" class="food-image">
+                    <div class="food-info">
+                        <div class="food-name">Clásico Jamón y Queso</div>
+                        <div class="food-desc">Jamón cocido, queso muzzarella derretido, tomate y lechuga fresca</div>
+                        <div class="price-section">
+                            <div class="food-price">$4.50</div>
+                            <div class="quantity-controls">
+                                <button class="qty-btn" onclick="changeQuantity(&#39;clasico&#39;, -1)">−</button>
+                                <span class="qty-display" id="clasico-qty">0</span>
+                                <button class="qty-btn" onclick="changeQuantity(&#39;clasico&#39;, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="food-item" data-item="pollo">
+                    <img src="./🍔 Chef Rápido - Pedidos Online_files/photo-1565299624946-b28f40a0ca4b" alt="Pollo Crujiente" class="food-image">
+                    <div class="food-info">
+                        <div class="food-name">Pollo Crujiente</div>
+                        <div class="food-desc">Pechuga empanada crujiente, lechuga, tomate y mayonesa especial</div>
+                        <div class="price-section">
+                            <div class="food-price">$5.80</div>
+                            <div class="quantity-controls">
+                                <button class="qty-btn" onclick="changeQuantity(&#39;pollo&#39;, -1)">−</button>
+                                <span class="qty-display" id="pollo-qty">0</span>
+                                <button class="qty-btn" onclick="changeQuantity(&#39;pollo&#39;, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="food-item" data-item="milanesa">
+                    <img src="./🍔 Chef Rápido - Pedidos Online_files/photo-1553979459-d2229ba7433b" alt="Milanesa" class="food-image">
+                    <div class="food-info">
+                        <div class="food-name">Milanesa Especial</div>
+                        <div class="food-desc">Milanesa de carne jugosa, queso, jamón, huevo frito y salsa criolla</div>
+                        <div class="price-section">
+                            <div class="food-price">$6.20</div>
+                            <div class="quantity-controls">
+                                <button class="qty-btn" onclick="changeQuantity(&#39;milanesa&#39;, -1)">−</button>
+                                <span class="qty-display" id="milanesa-qty">0</span>
+                                <button class="qty-btn" onclick="changeQuantity(&#39;milanesa&#39;, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="food-item" data-item="vegetariano">
+                    <img src="./🍔 Chef Rápido - Pedidos Online_files/photo-1512621776951-a57141f2eefd" alt="Vegetariano" class="food-image">
+                    <div class="food-info">
+                        <div class="food-name">Vegetariano Completo</div>
+                        <div class="food-desc">Queso, provolone, tomate, lechuga, zanahoria rallada y mayonesa vegana</div>
+                        <div class="price-section">
+                            <div class="food-price">$4.90</div>
+                            <div class="quantity-controls">
+                                <button class="qty-btn" onclick="changeQuantity(&#39;vegetariano&#39;, -1)">−</button>
+                                <span class="qty-display" id="vegetariano-qty">0</span>
+                                <button class="qty-btn" onclick="changeQuantity(&#39;vegetariano&#39;, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="food-item" data-item="triple">
+                    <img src="./🍔 Chef Rápido - Pedidos Online_files/photo-1571091718767-18b5b1457add" alt="Triple Carne" class="food-image">
+                    <div class="food-info">
+                        <div class="food-name">Triple Carne BBQ</div>
+                        <div class="food-desc">Chorizo, morcilla, bondiola asada con salsa BBQ ahumada</div>
+                        <div class="price-section">
+                            <div class="food-price">$7.50</div>
+                            <div class="quantity-controls">
+                                <button class="qty-btn" onclick="changeQuantity(&#39;triple&#39;, -1)">−</button>
+                                <span class="qty-display" id="triple-qty">0</span>
+                                <button class="qty-btn" onclick="changeQuantity(&#39;triple&#39;, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BEBIDAS -->
+            <div class="menu-section">
+                <div class="section-title">🥤 BEBIDAS 500ml</div>
+                
+                <div class="food-item" data-item="coca">
+                    <img src="./🍔 Chef Rápido - Pedidos Online_files/photo-1570784332178-f5e4b1e576b5" alt="Coca Cola" class="food-image">
+                    <div class="food-info">
+                        <div class="food-name">Coca Cola</div>
+                        <div class="food-desc">Clásica, original, bien fría</div>
+                        <div class="price-section">
+                            <div class="food-price">$2.00</div>
+                            <div class="quantity-controls">
+                                <button class="qty-btn" onclick="changeQuantity(&#39;coca&#39;, -1)">−</button>
+                                <span class="qty-display" id="coca-qty">0</span>
+                                <button class="qty-btn" onclick="changeQuantity(&#39;coca&#39;, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="food-item" data-item="sprite">
+                    <img src="./🍔 Chef Rápido - Pedidos Online_files/photo-1606890658317-7d4e8d68a1ec" alt="Sprite" class="food-image">
+                    <div class="food-info">
+                        <div class="food-name">Sprite</div>
+                        <div class="food-desc">Lima-limón refrescante</div>
+                        <div class="price-section">
+                            <div class="food-price">$2.00</div>
+                            <div class="quantity-controls">
+                                <button class="qty-btn" onclick="changeQuantity(&#39;sprite&#39;, -1)">−</button>
+                                <span class="qty-display" id="sprite-qty">0</span>
+                                <button class="qty-btn" onclick="changeQuantity(&#39;sprite&#39;, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="food-item" data-item="agua">
+                    <img src="./🍔 Chef Rápido - Pedidos Online_files/photo-1571003611606-9a8a997f5f2d" alt="Agua" class="food-image">
+                    <div class="food-info">
+                        <div class="food-name">Agua Mineral</div>
+                        <div class="food-desc">Sin gas, pura y natural</div>
+                        <div class="price-section">
+                            <div class="food-price">$1.50</div>
+                            <div class="quantity-controls">
+                                <button class="qty-btn" onclick="changeQuantity(&#39;agua&#39;, -1)">−</button>
+                                <span class="qty-display" id="agua-qty">0</span>
+                                <button class="qty-btn" onclick="changeQuantity(&#39;agua&#39;, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="food-item" data-item="jugo">
+                    <img src="./🍔 Chef Rápido - Pedidos Online_files/photo-1579447770045-6f8b7d5ffdf8" alt="Jugo" class="food-image">
+                    <div class="food-info">
+                        <div class="food-name">Jugo Naranja Natural</div>
+                        <div class="food-desc">100% natural, recién exprimido</div>
+                        <div class="price-section">
+                            <div class="food-price">$2.50</div>
+                            <div class="quantity-controls">
+                                <button class="qty-btn" onclick="changeQuantity(&#39;jugo&#39;, -1)">−</button>
+                                <span class="qty-display" id="jugo-qty">0</span>
+                                <button class="qty-btn" onclick="changeQuantity(&#39;jugo&#39;, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARRITO -->
+        <div class="cart">
+            <h3>🛒 Tu Pedido</h3>
+            <div id="cart-items" class="empty-cart">
+                    <div style="font-size: 1.5em;">👆 Selecciona tus productos</div>
+                    <p>¡Tu carrito está vacío!</p>
+                </div>
+            <div class="total-display">
+                Total: $<span id="totalAmount">0.00</span>
+            </div>
+            <button class="order-btn" onclick="confirmOrder()">
+                ✅ CONFIRMAR PEDIDO
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const prices = {
+            clasico: 4.50, pollo: 5.80, milanesa: 6.20, vegetariano: 4.90, triple: 7.50,
+            coca: 2.00, sprite: 2.00, agua: 1.50, jugo: 2.50
+        };
+
+        let quantities = {};
+
+        const itemNames = {
+            clasico: 'Clásico Jamón y Queso',
+            pollo: 'Pollo Crujiente', 
+            milanesa: 'Milanesa Especial',
+            vegetariano: 'Vegetariano Completo',
+            triple: 'Triple Carne BBQ',
+            coca: 'Coca Cola',
+            sprite: 'Sprite',
+            agua: 'Agua Mineral',
+            jugo: 'Jugo Naranja Natural'
+        };
+
+        function changeQuantity(item, change) {
+            if (!quantities[item]) quantities[item] = 0;
+            const newQty = quantities[item] += change;
+            
+            if (newQty < 0) return;
+            
+            quantities[item] = newQty;
+            document.getElementById(item + '-qty').textContent = newQty;
+            
+            // Animación emoji
+            if (change > 0) {
+                createFloatingEmoji('🍔', event.target);
+            }
+            
+            updateCart();
+        }
+
+        function createFloatingEmoji(emoji, target) {
+            const emojiEl = document.createElement('div');
+            emojiEl.textContent = emoji;
+            emojiEl.className = 'floating-emoji';
+            emojiEl.style.left = (event.clientX + 20) + 'px';
+            emojiEl.style.top = (event.clientY - 20) + 'px';
+            document.body.appendChild(emojiEl);
+            
+            setTimeout(() => emojiEl.remove(), 3000);
+        }
+
+        function updateCart() {
+            let total = 0;
+            let cartHTML = '';
+            
+            for (let item in quantities) {
+                if (quantities[item] > 0) {
+                    let subtotal = quantities[item] * prices[item];
+                    total += subtotal;
+                    cartHTML += `
+                        <div class="cart-item">
+                            <span>${itemNames[item]} ×${quantities[item]}</span>
+                            <strong>$${subtotal.toFixed(2)}</strong>
+                        </div>
+                    `;
+                }
+            }
+            
+            const cartItems = document.getElementById('cart-items');
+            if (cartHTML) {
+                cartItems.innerHTML = cartHTML;
+                cartItems.classList.remove('empty-cart');
+            } else {
+                cartItems.innerHTML = `
+                    <div style="font-size: 1.5em;">👆 Selecciona tus productos</div>
+                    <p>¡Tu carrito está vacío!</p>
+                `;
+                cartItems.classList.add('empty-cart');
+            }
+            
+            document.getElementById('totalAmount').textContent = total.toFixed(2);
+        }
+
+        function confirmOrder() {
+            let total = parseFloat(document.getElementById('totalAmount').textContent);
+            if (total === 0) {
+                alert('😅 ¡Primero agrega productos a tu pedido!');
+                return;
+            }
+            
+            const orderDetails = Object.entries(quantities)
+                .filter(([_, qty]) => qty > 0)
+                .map(([item, qty]) => `${itemNames[item]} ×${qty}`)
+                .join('\n');
+            
+            alert(`🎉 ¡PEDIDO CONFIRMADO!\n\n📋 Tu pedido:\n${orderDetails}\n\n💰 Total: $${total.toFixed(2)}\n\n⏱️ Listo en 10 minutos! 🔥\n¡Gracias por elegir Chef Rápido!`);
+            
+            // Reset
+            quantities = {};
+            document.querySelectorAll('[id$="-qty"]').forEach(qty => qty.textContent = '0');
+            updateCart();
+        }
+
+        // Inicializar
+        updateCart();
+    </script>
+
+</body></html>

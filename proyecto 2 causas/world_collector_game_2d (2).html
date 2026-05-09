@@ -1,0 +1,500 @@
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0a1a; }
+  #gameContainer { position: relative; width: 680px; height: 480px; overflow: hidden; font-family: 'Courier New', monospace; }
+  #gameCanvas { display: block; }
+  #ui { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }
+  #hud { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(0,0,0,0.6); }
+  .hud-stat { font-size: 12px; color: #fff; }
+  .hud-stat span { color: #ffd700; font-weight: bold; }
+  #healthBar { width: 120px; height: 10px; background: #333; border-radius: 5px; overflow: hidden; display: inline-block; vertical-align: middle; }
+  #healthFill { height: 100%; background: #22c55e; transition: width 0.3s; border-radius: 5px; }
+  #msg { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; }
+  #msgText { font-size: 22px; font-weight: bold; color: #ffd700; text-shadow: 0 0 10px #f59e0b; display: none; }
+  #msgSub { font-size: 13px; color: #ccc; margin-top: 6px; display: none; }
+  #controls { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+  .ctrl-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); color: #fff; font-size: 11px; padding: 6px 10px; border-radius: 6px; cursor: pointer; pointer-events: all; user-select: none; }
+  .ctrl-btn:active { background: rgba(255,255,255,0.25); }
+  #worldLabel { position: absolute; top: 38px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #aaa; font-family: 'Courier New'; }
+  #expBar { width: 200px; height: 6px; background: #333; border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; }
+  #expFill { height: 100%; background: #818cf8; transition: width 0.3s; border-radius: 3px; }
+  #startScreen { position: absolute; inset: 0; background: rgba(0,0,0,0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; pointer-events: all; }
+  #startScreen h1 { color: #ffd700; font-size: 26px; font-family: 'Courier New'; text-shadow: 0 0 15px #f59e0b; }
+  #startScreen p { color: #aaa; font-size: 12px; text-align: center; max-width: 340px; line-height: 1.7; }
+  #startBtn { background: #ffd700; color: #000; font-weight: bold; font-size: 14px; padding: 10px 30px; border: none; border-radius: 8px; cursor: pointer; font-family: 'Courier New'; }
+  #startBtn:hover { background: #fbbf24; }
+  .key { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); padding: 2px 7px; border-radius: 4px; font-size: 11px; }
+</style>
+
+<div id="gameContainer">
+  <canvas id="gameCanvas" width="680" height="480"></canvas>
+  <div id="ui">
+    <div id="hud">
+      <div class="hud-stat">❤️ <div id="healthBar"><div id="healthFill" style="width:100%"></div></div></div>
+      <div class="hud-stat">💎 Materiales: <span id="matCount">0</span></div>
+      <div class="hud-stat">⭐ EXP <div id="expBar"><div id="expFill" style="width:0%"></div></div> Nv.<span id="lvl">1</span></div>
+      <div class="hud-stat">🗡️ ATQ: <span id="atkStat">10</span></div>
+    </div>
+    <div id="worldLabel">🌍 Mundo 1 — Bosque Elemental</div>
+    <div id="msg"><div id="msgText"></div><div id="msgSub"></div></div>
+    <div id="controls">
+      <div class="ctrl-btn" id="btnLeft">◀</div>
+      <div class="ctrl-btn" id="btnJump">▲ Saltar</div>
+      <div class="ctrl-btn" id="btnRight">▶</div>
+      <div class="ctrl-btn" id="btnAtk">⚔️ Atacar</div>
+    </div>
+  </div>
+  <div id="startScreen">
+    <h1>⚔️ WORLD COLLECTOR</h1>
+    <p>Recolecta materiales por mundos únicos, derrota a los jefes guardianes y desbloquea nuevas tierras.<br><br>
+    <span class="key">A/D</span> o <span class="key">←/→</span> moverse &nbsp; <span class="key">W/Espacio</span> saltar &nbsp; <span class="key">J/Z</span> atacar
+    </p>
+    <button id="startBtn" onclick="startGame()">▶ INICIAR AVENTURA</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const W = 680, H = 480;
+
+const WORLDS = [
+  { name:"Bosque Elemental", bg:["#0d1b0d","#1a3a1a","#0d1b0d"], ground:"#2d5016", platform:"#3a6b1a", accent:"#22c55e",
+    enemy:{color:"#ef4444",size:28,name:"Orco Raíz",hp:60,atk:8,exp:30},
+    boss:{color:"#dc2626",size:44,name:"🌳 Árbol Anciano",hp:200,atk:15,exp:150},
+    materials:[{color:"#22c55e",name:"Hoja"},{color:"#a3e635",name:"Rama"},{color:"#86efac",name:"Musgo"}]
+  },
+  { name:"Cavernas de Fuego", bg:["#1a0a00","#3d0f00","#1a0800"], ground:"#7c2d12", platform:"#9a3412", accent:"#f97316",
+    enemy:{color:"#fb923c",size:28,name:"Elemental Llama",hp:80,atk:12,exp:45},
+    boss:{color:"#dc2626",size:48,name:"🔥 Dragón de Magma",hp:350,atk:22,exp:250},
+    materials:[{color:"#f97316",name:"Obsidiana"},{color:"#fbbf24",name:"Cristal Fuego"},{color:"#ef4444",name:"Roca Magma"}]
+  },
+  { name:"Tundra Glacial", bg:["#0c1526","#162040","#0c1526"], ground:"#1e3a5f", platform:"#2563eb", accent:"#38bdf8",
+    enemy:{color:"#7dd3fc",size:30,name:"Yeti Congelado",hp:100,atk:16,exp:60},
+    boss:{color:"#0284c7",size:52,name:"❄️ Titán de Hielo",hp:500,atk:30,exp:350},
+    materials:[{color:"#bae6fd",name:"Cristal Hielo"},{color:"#e0f2fe",name:"Nieve Arcana"},{color:"#38bdf8",name:"Aguamarina"}]
+  }
+];
+
+let state, keys, animFrame;
+
+function initState() {
+  return {
+    worldIdx: 0,
+    phase: 'collect',
+    player: { x:80, y:300, vx:0, vy:0, w:28, h:40, hp:100, maxHp:100, atk:10, exp:0, expNext:100, lvl:1, onGround:false, facing:1, invincible:0, attackTimer:0, attackBox:null },
+    enemies: [],
+    boss: null,
+    materials: [],
+    particles: [],
+    platforms: [],
+    scroll: 0,
+    msgTimer: 0,
+    bossSpawned: false,
+    transition: 0
+  };
+}
+
+function buildWorld(s) {
+  const w = WORLDS[s.worldIdx];
+  s.platforms = [
+    {x:0, y:380, w:2000, h:20},
+    {x:200, y:310, w:100, h:14},
+    {x:380, y:260, w:120, h:14},
+    {x:580, y:310, w:100, h:14},
+    {x:760, y:240, w:140, h:14},
+    {x:960, y:290, w:110, h:14},
+    {x:1150, y:230, w:130, h:14},
+    {x:1380, y:310, w:100, h:14},
+  ];
+  s.materials = [];
+  for(let i=0;i<12;i++){
+    const m = w.materials[i%3];
+    s.materials.push({x:150+i*140+Math.random()*60, y:340-Math.random()*80, w:14, h:14, color:m.color, name:m.name, collected:false});
+  }
+  s.enemies = [];
+  for(let i=0;i<5;i++){
+    const e = w.enemy;
+    s.enemies.push({x:300+i*280, y:350, vx:1.2*(i%2===0?1:-1), hp:e.hp, maxHp:e.hp, w:e.size, h:e.size, color:e.color, name:e.name, atk:e.atk, exp:e.exp, invincible:0, dead:false});
+  }
+  s.boss = null;
+  s.bossSpawned = false;
+  s.scroll = 0;
+}
+
+function startGame() {
+  document.getElementById('startScreen').style.display='none';
+  state = initState();
+  keys = {};
+  buildWorld(state);
+  document.addEventListener('keydown', e=>{ keys[e.code]=true; e.preventDefault(); });
+  document.addEventListener('keyup', e=>{ keys[e.code]=false; });
+  setupButtons();
+  loop();
+}
+
+function setupButtons() {
+  const actions = {btnLeft:'ArrowLeft', btnRight:'ArrowRight', btnJump:'Space', btnAtk:'KeyJ'};
+  for(const [id,code] of Object.entries(actions)){
+    const el = document.getElementById(id);
+    el.addEventListener('pointerdown',()=>{ keys[code]=true; });
+    el.addEventListener('pointerup',()=>{ keys[code]=false; });
+    el.addEventListener('pointerleave',()=>{ keys[code]=false; });
+  }
+}
+
+let lastTime=0;
+function loop(ts=0){
+  const dt = Math.min((ts-lastTime)/16,3); lastTime=ts;
+  update(dt);
+  render();
+  animFrame = requestAnimationFrame(loop);
+}
+
+function update(dt){
+  const s = state;
+  const p = s.player;
+  const w = WORLDS[s.worldIdx];
+  if(s.transition>0){ s.transition-=dt*2; return; }
+
+  // Player move
+  const speed = 3.5;
+  if(keys['ArrowLeft']||keys['KeyA']){ p.vx=-speed; p.facing=-1; }
+  else if(keys['ArrowRight']||keys['KeyD']){ p.vx=speed; p.facing=1; }
+  else { p.vx*=0.7; }
+  if((keys['Space']||keys['KeyW'])&&p.onGround){ p.vy=-12; p.onGround=false; }
+
+  p.vy+=0.6*dt;
+  p.x+=p.vx*dt;
+  p.y+=p.vy*dt;
+  if(p.invincible>0) p.invincible-=dt;
+  if(p.attackTimer>0) p.attackTimer-=dt; else p.attackBox=null;
+
+  // Attack
+  if((keys['KeyJ']||keys['KeyZ'])&&p.attackTimer<=0){
+    p.attackTimer=15;
+    p.attackBox={x:p.x+(p.facing>0?p.w:-(p.w+10)), y:p.y+4, w:p.w+10, h:p.h-8};
+    spawnParticles(p.x+p.facing*30, p.y+20, w.accent, 5);
+  }
+
+  // Platforms
+  p.onGround=false;
+  for(const pl of s.platforms){
+    if(p.x+p.w>pl.x && p.x<pl.x+pl.w && p.y+p.h>pl.y && p.y+p.h<pl.y+pl.h+p.vy+2 && p.vy>=0){
+      p.y=pl.y-p.h; p.vy=0; p.onGround=true;
+    }
+  }
+  if(p.y>H+50){ p.y=200; p.vy=0; p.hp=Math.max(1,p.hp-20); updateHUD(); }
+  if(p.x<0) p.x=0;
+
+  // Scroll
+  const targetScroll = Math.max(0, p.x - W*0.35);
+  s.scroll += (targetScroll - s.scroll)*0.12*dt;
+
+  // Collect materials
+  let matCollected = s.materials.filter(m=>m.collected).length;
+  for(const m of s.materials){
+    if(!m.collected && rectsOverlap(p,m)){
+      m.collected=true; matCollected++;
+      spawnParticles(m.x,m.y,m.color,8);
+      gainExp(s,10);
+    }
+  }
+  document.getElementById('matCount').textContent=matCollected;
+
+  // Spawn boss when enough collected
+  if(!s.bossSpawned && matCollected>=8){
+    s.bossSpawned=true;
+    const b=w.boss;
+    s.boss={x:1400,y:310,vx:-1,hp:b.hp,maxHp:b.hp,w:b.size,h:b.size,color:b.color,name:b.name,atk:b.atk,exp:b.exp,phase:0,attackTimer:60,invincible:0};
+    showMsg("⚔️ JEFE APARECE!", b.name+' desciende a combate', 120);
+  }
+
+  // Enemies
+  for(const e of s.enemies){
+    if(e.dead) continue;
+    e.x+=e.vx*dt;
+    if(e.x<50||e.x>1900) e.vx*=-1;
+    // fall on platforms
+    let eGround=false;
+    for(const pl of s.platforms){
+      if(e.x+e.w>pl.x&&e.x<pl.x+pl.w&&Math.abs((e.y+e.h)-pl.y)<8){
+        e.y=pl.y-e.h; eGround=true;
+      }
+    }
+    if(!eGround) e.y+=3;
+    e.y=Math.min(e.y,380-e.h);
+    // Attack player
+    if(e.invincible<=0&&rectsOverlap(p,e)&&p.invincible<=0){
+      p.hp=Math.max(0,p.hp-e.atk*0.3*dt);
+      p.invincible=20; updateHUD();
+    }
+    // Hit by player
+    if(p.attackBox&&e.invincible<=0&&rectsOverlap(p.attackBox,e)){
+      e.hp-=p.atk; e.invincible=12;
+      spawnParticles(e.x+e.w/2,e.y,e.color,6);
+      if(e.hp<=0){ e.dead=true; gainExp(s,e.exp); spawnParticles(e.x+e.w/2,e.y+e.h/2,'#ffd700',12); }
+    }
+    if(e.invincible>0) e.invincible-=dt;
+  }
+
+  // Boss logic
+  if(s.boss){
+    const b=s.boss;
+    b.attackTimer-=dt;
+    // Move toward player
+    const dx = (p.x+p.w/2)-(b.x+b.w/2);
+    const spd = b.hp<b.maxHp*0.5 ? 2.2 : 1.5;
+    b.x+=Math.sign(dx)*spd*dt*0.7;
+    b.y=Math.min(380-b.h, b.y+2);
+    // Platform landing
+    for(const pl of s.platforms){
+      if(b.x+b.w>pl.x&&b.x<pl.x+pl.w&&Math.abs((b.y+b.h)-pl.y)<12){
+        b.y=pl.y-b.h;
+      }
+    }
+    // Boss attack
+    if(b.attackTimer<=0&&rectsOverlap(p,b)&&p.invincible<=0){
+      p.hp=Math.max(0,p.hp-b.atk*0.4); p.invincible=25;
+      b.attackTimer=60; updateHUD();
+      spawnParticles(p.x+p.w/2,p.y,'#ef4444',8);
+    }
+    // Player hits boss
+    if(p.attackBox&&b.invincible<=0&&rectsOverlap(p.attackBox,b)){
+      b.hp-=p.atk; b.invincible=8;
+      spawnParticles(b.x+b.w/2,b.y,b.color,10);
+      if(b.hp<=0){
+        spawnParticles(b.x+b.w/2,b.y+b.h/2,'#ffd700',20);
+        gainExp(s,b.exp);
+        s.boss=null;
+        if(s.worldIdx<WORLDS.length-1){
+          showMsg("🏆 ¡JEFE DERROTADO!", 'Preparando siguiente mundo...', 160);
+          setTimeout(()=>nextWorld(s),3000);
+        } else {
+          showMsg("🎉 ¡VICTORIA TOTAL!","¡Completaste todos los mundos!", 9999);
+        }
+      }
+    }
+    if(b.invincible>0) b.invincible-=dt;
+  }
+
+  // Player death
+  if(p.hp<=0){
+    p.hp=p.maxHp; p.x=80; p.y=300;
+    showMsg("💀 DERROTADO","Regresando al inicio del mundo...",90);
+    buildWorld(s);
+    updateHUD();
+  }
+
+  // Particles
+  for(const pt of s.particles){ pt.x+=pt.vx*dt; pt.y+=pt.vy*dt; pt.vy+=0.3*dt; pt.life-=dt; }
+  s.particles=s.particles.filter(pt=>pt.life>0);
+  s.msgTimer-=dt;
+  if(s.msgTimer<=0){ document.getElementById('msgText').style.display='none'; document.getElementById('msgSub').style.display='none'; }
+}
+
+function nextWorld(s){
+  s.worldIdx++;
+  s.player.x=80; s.player.y=300; s.player.vy=0;
+  s.transition=30;
+  buildWorld(s);
+  document.getElementById('worldLabel').textContent='🌍 Mundo '+(s.worldIdx+1)+' — '+WORLDS[s.worldIdx].name;
+  showMsg("🌍 NUEVO MUNDO",WORLDS[s.worldIdx].name,120);
+}
+
+function gainExp(s,amt){
+  s.player.exp+=amt;
+  while(s.player.exp>=s.player.expNext){
+    s.player.exp-=s.player.expNext;
+    s.player.lvl++;
+    s.player.expNext=Math.floor(s.player.expNext*1.4);
+    s.player.maxHp+=20; s.player.hp=s.player.maxHp;
+    s.player.atk+=5;
+    showMsg("⭐ LEVEL UP!","Nivel "+s.player.lvl+" — ATQ +5 | HP +20",80);
+  }
+  updateHUD();
+}
+
+function updateHUD(){
+  const p=state.player;
+  document.getElementById('healthFill').style.width=(p.hp/p.maxHp*100)+'%';
+  document.getElementById('healthFill').style.background=p.hp/p.maxHp>0.5?'#22c55e':p.hp/p.maxHp>0.25?'#f59e0b':'#ef4444';
+  document.getElementById('lvl').textContent=p.lvl;
+  document.getElementById('atkStat').textContent=p.atk;
+  document.getElementById('expFill').style.width=(p.exp/p.expNext*100)+'%';
+}
+
+function showMsg(t,s,dur){
+  document.getElementById('msgText').textContent=t; document.getElementById('msgText').style.display='block';
+  document.getElementById('msgSub').textContent=s; document.getElementById('msgSub').style.display='block';
+  state.msgTimer=dur;
+}
+
+function spawnParticles(x,y,color,n){
+  for(let i=0;i<n;i++){
+    state.particles.push({x,y,vx:(Math.random()-0.5)*6,vy:(Math.random()-0.5)*6-2,color,life:20+Math.random()*20,maxLife:40});
+  }
+}
+
+function rectsOverlap(a,b){ return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y; }
+
+function render(){
+  const s=state;
+  const w=WORLDS[s.worldIdx];
+  ctx.clearRect(0,0,W,H);
+
+  // BG gradient
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,w.bg[0]); bg.addColorStop(0.5,w.bg[1]); bg.addColorStop(1,w.bg[2]);
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  // Stars/bg details
+  ctx.save();
+  for(let i=0;i<40;i++){
+    const sx=(i*173+s.scroll*0.1)%W, sy=20+i*11%120;
+    ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.fillRect(sx,sy,1.5,1.5);
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(-s.scroll,0);
+
+  // Platforms
+  for(const pl of s.platforms){
+    ctx.fillStyle=w.ground;
+    ctx.fillRect(pl.x,pl.y,pl.w,pl.h);
+    ctx.fillStyle=w.platform;
+    ctx.fillRect(pl.x,pl.y,pl.w,5);
+    // detail lines
+    ctx.strokeStyle='rgba(255,255,255,0.07)'; ctx.lineWidth=1;
+    for(let xx=pl.x;xx<pl.x+pl.w;xx+=30){
+      ctx.beginPath(); ctx.moveTo(xx,pl.y); ctx.lineTo(xx,pl.y+pl.h); ctx.stroke();
+    }
+  }
+
+  // Materials
+  for(const m of s.materials){
+    if(m.collected) continue;
+    ctx.save();
+    ctx.shadowColor=m.color; ctx.shadowBlur=8;
+    ctx.fillStyle=m.color;
+    ctx.beginPath(); ctx.arc(m.x+7,m.y+7,7,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle='rgba(255,255,255,0.6)';
+    ctx.beginPath(); ctx.arc(m.x+5,m.y+5,2,0,Math.PI*2); ctx.fill();
+  }
+
+  // Enemies
+  for(const e of s.enemies){
+    if(e.dead) continue;
+    ctx.save();
+    if(e.invincible>0) ctx.globalAlpha=0.5;
+    ctx.fillStyle=e.color;
+    ctx.fillRect(e.x,e.y,e.w,e.h);
+    // eyes
+    ctx.fillStyle='#fff';
+    ctx.fillRect(e.x+6,e.y+8,6,6); ctx.fillRect(e.x+e.w-12,e.y+8,6,6);
+    ctx.fillStyle='#000';
+    ctx.fillRect(e.x+8,e.y+10,3,3); ctx.fillRect(e.x+e.w-10,e.y+10,3,3);
+    // HP bar
+    const bw=e.w; const bh=4;
+    ctx.fillStyle='#333'; ctx.fillRect(e.x,e.y-8,bw,bh);
+    ctx.fillStyle='#ef4444'; ctx.fillRect(e.x,e.y-8,bw*e.hp/e.maxHp,bh);
+    ctx.restore();
+  }
+
+  // Boss
+  if(s.boss){
+    const b=s.boss;
+    ctx.save();
+    if(b.invincible>0) ctx.globalAlpha=0.45;
+    // glow
+    ctx.shadowColor=b.color; ctx.shadowBlur=20;
+    ctx.fillStyle=b.color;
+    ctx.fillRect(b.x,b.y,b.w,b.h);
+    ctx.shadowBlur=0;
+    // face
+    ctx.fillStyle='#fff';
+    ctx.fillRect(b.x+8,b.y+12,10,10); ctx.fillRect(b.x+b.w-18,b.y+12,10,10);
+    ctx.fillStyle='#1a1a1a';
+    ctx.fillRect(b.x+11,b.y+15,5,5); ctx.fillRect(b.x+b.w-15,b.y+15,5,5);
+    // HP bar boss
+    const bw=b.w+20;
+    ctx.fillStyle='#1a1a1a'; ctx.fillRect(b.x-10,b.y-12,bw,7);
+    const pct=b.hp/b.maxHp;
+    ctx.fillStyle=pct>0.5?'#ef4444':pct>0.25?'#f97316':'#ffd700';
+    ctx.fillRect(b.x-10,b.y-12,bw*pct,7);
+    ctx.restore();
+    // Boss name above
+    ctx.fillStyle='#fff'; ctx.font='bold 11px Courier New'; ctx.textAlign='center';
+    ctx.fillText(b.name,b.x+b.w/2,b.y-16);
+  }
+
+  // Player
+  const p=state.player;
+  ctx.save();
+  if(p.invincible>0) ctx.globalAlpha=0.5;
+  // body
+  ctx.fillStyle='#6366f1';
+  ctx.fillRect(p.x,p.y+10,p.w,p.h-10);
+  // head
+  ctx.fillStyle='#fbbf24';
+  ctx.fillRect(p.x+4,p.y,p.w-8,16);
+  // eyes
+  ctx.fillStyle='#1a1a1a';
+  const ex=p.facing>0?p.x+p.w-10:p.x+4;
+  ctx.fillRect(ex,p.y+4,5,5);
+  // cape
+  ctx.fillStyle='#dc2626';
+  ctx.fillRect(p.x+(p.facing>0?0:p.w-6),p.y+10,6,p.h-14);
+  // attack indicator
+  if(p.attackTimer>0&&p.attackBox){
+    ctx.save(); ctx.globalAlpha=0.5;
+    ctx.fillStyle=WORLDS[s.worldIdx].accent;
+    ctx.fillRect(p.attackBox.x,p.attackBox.y,p.attackBox.w,p.attackBox.h);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Particles
+  for(const pt of s.particles){
+    ctx.save();
+    ctx.globalAlpha=pt.life/40;
+    ctx.fillStyle=pt.color;
+    ctx.beginPath(); ctx.arc(pt.x,pt.y,3,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.restore();
+
+  // Transition overlay
+  if(s.transition>0){
+    ctx.fillStyle=`rgba(0,0,0,${s.transition/30})`;
+    ctx.fillRect(0,0,W,H);
+  }
+
+  // Boss HP bar top (when boss alive)
+  if(s.boss){
+    const b=s.boss;
+    ctx.fillStyle='rgba(0,0,0,0.7)'; ctx.fillRect(W/2-120,H-60,240,30);
+    ctx.fillStyle='#333'; ctx.fillRect(W/2-110,H-52,220,12);
+    const pct=b.hp/b.maxHp;
+    const grad=ctx.createLinearGradient(W/2-110,0,W/2+110,0);
+    grad.addColorStop(0,'#ef4444'); grad.addColorStop(1,'#f97316');
+    ctx.fillStyle=grad; ctx.fillRect(W/2-110,H-52,220*pct,12);
+    ctx.fillStyle='#fff'; ctx.font='bold 10px Courier New'; ctx.textAlign='center';
+    ctx.fillText(b.name+' — '+Math.max(0,Math.ceil(b.hp))+'/'+b.maxHp,W/2,H-38);
+  }
+
+  // Material progress bar
+  const total=state.materials.length;
+  const collected=state.materials.filter(m=>m.collected).length;
+  if(!s.boss&&!s.bossSpawned){
+    ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(W/2-80,H-50,160,20);
+    ctx.fillStyle=WORLDS[s.worldIdx].accent; ctx.fillRect(W/2-78,H-48,156*collected/total,16);
+    ctx.fillStyle='#fff'; ctx.font='10px Courier New'; ctx.textAlign='center';
+    ctx.fillText('Materiales: '+collected+'/'+total+' (8 para invocar jefe)',W/2,H-36);
+  }
+}
+</script>

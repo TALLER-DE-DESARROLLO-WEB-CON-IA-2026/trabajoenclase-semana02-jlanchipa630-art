@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<!-- saved from url=(0067)file:///C:/Users/hp1/Downloads/blackbox-output-code-HY3HYGMVRL.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chef Rápido - Sandwiches &amp; Bebidas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .header {
+            background-color: #ff6b35;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .menu-section {
+            margin-bottom: 40px;
+        }
+        .section-title {
+            background-color: #333;
+            color: white;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+        .item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        .item:last-child {
+            border-bottom: none;
+        }
+        .item-name {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .item-price {
+            font-size: 20px;
+            color: #ff6b35;
+            font-weight: bold;
+        }
+        .cart {
+            background-color: #f9f9f9;
+            padding: 20px;
+            margin-top: 30px;
+            border-top: 3px solid #ff6b35;
+        }
+        .total {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 20px;
+        }
+        button {
+            background-color: #ff6b35;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #e55a2b;
+        }
+        .quantity {
+            display: inline-block;
+            margin: 0 10px;
+        }
+        #totalAmount {
+            color: #ff6b35;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🍔 CHEF RÁPIDO</h1>
+        <p>Sandwiches y Bebidas • 10+ años de experiencia</p>
+    </div>
+
+    <div class="container">
+        <h2>¡Haz tu pedido aquí!</h2>
+        
+        <!-- SANDWICHES -->
+        <div class="menu-section">
+            <div class="section-title">🥪 SANDWICHES</div>
+            
+            <div class="item">
+                <span class="item-name">Clásico Jamón y Queso</span>
+                <div>
+                    <span class="item-price">$4.50</span>
+                    <div>
+                        <button onclick="changeQuantity(&#39;clasico&#39;, -1)">-</button>
+                        <span class="quantity" id="clasico-qty">0</span>
+                        <button onclick="changeQuantity(&#39;clasico&#39;, 1)">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="item">
+                <span class="item-name">Pollo Crujiente</span>
+                <span class="item-price">$5.80</span>
+                <div>
+                    <button onclick="changeQuantity(&#39;pollo&#39;, -1)">-</button>
+                    <span class="quantity" id="pollo-qty">0</span>
+                    <button onclick="changeQuantity(&#39;pollo&#39;, 1)">+</button>
+                </div>
+            </div>
+
+            <div class="item">
+                <span class="item-name">Milanesa Especial</span>
+                <span class="item-price">$6.20</span>
+                <div>
+                    <button onclick="changeQuantity(&#39;milanesa&#39;, -1)">-</button>
+                    <span class="quantity" id="milanesa-qty">0</span>
+                    <button onclick="changeQuantity(&#39;milanesa&#39;, 1)">+</button>
+                </div>
+            </div>
+
+            <div class="item">
+                <span class="item-name">Vegetariano Completo</span>
+                <span class="item-price">$4.90</span>
+                <div>
+                    <button onclick="changeQuantity(&#39;vegetariano&#39;, -1)">-</button>
+                    <span class="quantity" id="vegetariano-qty">0</span>
+                    <button onclick="changeQuantity(&#39;vegetariano&#39;, 1)">+</button>
+                </div>
+            </div>
+
+            <div class="item">
+                <span class="item-name">Triple Carne BBQ</span>
+                <span class="item-price">$7.50</span>
+                <div>
+                    <button onclick="changeQuantity(&#39;triple&#39;, -1)">-</button>
+                    <span class="quantity" id="triple-qty">0</span>
+                    <button onclick="changeQuantity(&#39;triple&#39;, 1)">+</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BEBIDAS -->
+        <div class="menu-section">
+            <div class="section-title">🥤 BEBIDAS (500ml)</div>
+            
+            <div class="item">
+                <span class="item-name">Coca Cola</span>
+                <span class="item-price">$2.00</span>
+                <div>
+                    <button onclick="changeQuantity(&#39;coca&#39;, -1)">-</button>
+                    <span class="quantity" id="coca-qty">0</span>
+                    <button onclick="changeQuantity(&#39;coca&#39;, 1)">+</button>
+                </div>
+            </div>
+
+            <div class="item">
+                <span class="item-name">Sprite</span>
+                <span class="item-price">$2.00</span>
+                <div>
+                    <button onclick="changeQuantity(&#39;sprite&#39;, -1)">-</button>
+                    <span class="quantity" id="sprite-qty">0</span>
+                    <button onclick="changeQuantity(&#39;sprite&#39;, 1)">+</button>
+                </div>
+            </div>
+
+            <div class="item">
+                <span class="item-name">Agua Mineral</span>
+                <span class="item-price">$1.50</span>
+                <div>
+                    <button onclick="changeQuantity(&#39;agua&#39;, -1)">-</button>
+                    <span class="quantity" id="agua-qty">0</span>
+                    <button onclick="changeQuantity(&#39;agua&#39;, 1)">+</button>
+                </div>
+            </div>
+
+            <div class="item">
+                <span class="item-name">Jugo Naranja</span>
+                <span class="item-price">$2.50</span>
+                <div>
+                    <button onclick="changeQuantity(&#39;jugo&#39;, -1)">-</button>
+                    <span class="quantity" id="jugo-qty">0</span>
+                    <button onclick="changeQuantity(&#39;jugo&#39;, 1)">+</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARRITO -->
+        <div class="cart">
+            <h3>🛒 Tu Pedido</h3>
+            <div id="cart-items"></div>
+            <div class="total">
+                Total: $<span id="totalAmount">0.00</span>
+            </div>
+            <button onclick="confirmOrder()" style="font-size: 20px; padding: 15px 40px; margin-top: 20px;">
+                ✅ CONFIRMAR PEDIDO
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Precios de los items
+        const prices = {
+            clasico: 4.50,
+            pollo: 5.80,
+            milanesa: 6.20,
+            vegetariano: 4.90,
+            triple: 7.50,
+            coca: 2.00,
+            sprite: 2.00,
+            agua: 1.50,
+            jugo: 2.50
+        };
+
+        let quantities = {};
+
+        function changeQuantity(item, change) {
+            if (!quantities[item]) quantities[item] = 0;
+            quantities[item] += change;
+            
+            if (quantities[item] < 0) quantities[item] = 0;
+            
+            document.getElementById(item + '-qty').textContent = quantities[item];
+            updateCart();
+        }
+
+        function updateCart() {
+            let total = 0;
+            let cartHTML = '';
+            
+            for (let item in quantities) {
+                if (quantities[item] > 0) {
+                    let subtotal = quantities[item] * prices[item];
+                    total += subtotal;
+                    
+                    const itemNames = {
+                        clasico: 'Clásico Jamón y Queso',
+                        pollo: 'Pollo Crujiente',
+                        milanesa: 'Milanesa Especial',
+                        vegetariano: 'Vegetariano Completo',
+                        triple: 'Triple Carne BBQ',
+                        coca: 'Coca Cola',
+                        sprite: 'Sprite',
+                        agua: 'Agua Mineral',
+                        jugo: 'Jugo Naranja'
+                    };
+                    
+                    cartHTML += `
+                        <div style="margin: 10px 0;">
+                            ${itemNames[item]} x${quantities[item]} = $${subtotal.toFixed(2)}
+                        </div>
+                    `;
+                }
+            }
+            
+            document.getElementById('cart-items').innerHTML = cartHTML || '<p style="color: #666;">Tu carrito está vacío</p>';
+            document.getElementById('totalAmount').textContent = total.toFixed(2);
+        }
+
+        function confirmOrder() {
+            let total = document.getElementById('totalAmount').textContent;
+            if (total == '0.00') {
+                alert('¡Agrega items a tu pedido primero!');
+            } else {
+                alert('¡Pedido confirmado! 🔔\nTotal: $' + total + '\n¡Gracias por tu pedido! Lo preparamos en 10 minutos.');
+                // Resetear carrito
+                quantities = {};
+                document.querySelectorAll('[id$="-qty"]').forEach(qty => qty.textContent = '0');
+                updateCart();
+            }
+        }
+    </script>
+
+</body></html>
